@@ -1,0 +1,96 @@
+:root {
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+
+  /* bouquet.js moves these so the sky, the sun, the sea and the sand line up */
+  --horizon: 60vh;
+  --shore: 80vh;
+  --sun: 60vw;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;       /* one full screen, no scrolling */
+}
+
+body {
+  background:
+    /* the glow around the sun */
+    radial-gradient(ellipse 46vmax 26vmax at var(--sun) var(--horizon), #ffb04d88, #ff6a3c33 45%, transparent 70%),
+    linear-gradient(
+      #120824 0,
+      #230d38 calc(var(--horizon) * 0.35),
+      #431542 calc(var(--horizon) * 0.60),
+      #8a2a48 calc(var(--horizon) * 0.80),
+      #d9583f calc(var(--horizon) * 0.93),
+      #ffa04a var(--horizon),
+      /* the sea */
+      #a83f52 var(--horizon),
+      #5a2456 calc(var(--horizon) * 0.45 + var(--shore) * 0.55),
+      #33184a calc(var(--shore) - 10px),
+      /* the sand, dark at dusk so the message stands out */
+      #4a2232 calc(var(--shore) + 14px),
+      #1c0a15 calc(var(--shore) + 90px),
+      #16070f 100%);
+  color: #ff8a80;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;     /* lets a finger spin the bouquet */
+}
+
+#stage:active { cursor: grabbing; }
+
+#message {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(calc(100% - 32px), 34em);
+  margin: 0;
+  font-family: Fredoka, ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  font-size: clamp(21px, 1.1vw + 14px, 28px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.word { display: inline-block; white-space: nowrap; }
+
+/* Every letter drifts through these reds and bobs a little,
+   each a moment after the one before. */
+.letter {
+  display: inline-block;
+  opacity: 0;
+  transition: opacity 0.5s;
+  text-shadow: 0 0 7px rgba(255, 40, 60, 0.75), 0 0 20px rgba(255, 40, 60, 0.55);
+  animation: reds 6s linear infinite, bob 2.4s ease-in-out infinite;
+}
+
+.letter.on { opacity: 1; }
+
+@keyframes reds {
+  0%, 100% { color: #ff6464; }   /* bright red */
+  25%      { color: #ff9a8c; }   /* coral */
+  50%      { color: #ff5f80; }   /* rose red */
+  75%      { color: #ffb3a8; }   /* pale blush red */
+}
+
+@keyframes bob { 50% { transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .letter { transition: none; animation: none; color: #ff7a74; }
+  .letter:nth-child(3n) { color: #ffb3a8; }
+  .letter:nth-child(3n + 1) { color: #ff6f88; }
+}
